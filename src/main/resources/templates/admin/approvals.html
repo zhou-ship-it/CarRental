@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer Approvals</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2>Pending Customer Approvals</h2>
+        <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible mt-3" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible mt-3" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${pendingUsers.isEmpty()}" class="alert alert-info mt-4">
+        No pending approvals at this time.
+    </div>
+
+    <div th:unless="${pendingUsers.isEmpty()}" class="table-responsive mt-4">
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>License</th>
+                    <th>Registered Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="user : ${pendingUsers}">
+                    <td th:text="${user.id}">1</td>
+                    <td th:text="${user.fullName}">John Doe</td>
+                    <td th:text="${user.username}">johndoe</td>
+                    <td th:text="${user.email}">john@example.com</td>
+                    <td>
+                        <a th:if="${user.licenseImageUrl}" 
+                           th:href="@{/uploads/licenses/{file}(file=${user.licenseImageUrl})}" 
+                           target="_blank" class="btn btn-sm btn-info">
+                            View License
+                        </a>
+                        <span th:unless="${user.licenseImageUrl}" class="text-muted">No License</span>
+                    </td>
+                    <td th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</td>
+                    <td>
+                        <form th:action="@{/admin/users/{id}/approve(id=${user.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-success btn-sm" 
+                                    onclick="return confirm('Approve this customer?')">
+                                Approve
+                            </button>
+                        </form>
+                        <form th:action="@{/admin/users/{id}/reject(id=${user.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Reject this customer?')">
+                                Reject
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

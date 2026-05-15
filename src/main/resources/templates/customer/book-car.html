@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Book a Car</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Available Cars</h2>
+        <a href="/customer/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Show messages -->
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <!-- Car Grid - Simple working version -->
+    <div class="row">
+        <div class="col-md-4 mb-4" th:each="item : ${carsWithStatus}">
+            <div class="card h-100">
+    <!-- Car Image -->
+    <img th:if="${item.car.variant.imageUrl != null}" 
+         th:src="@{/uploads/cars/{file}(file=${item.car.variant.imageUrl})}" 
+         class="card-img-top" alt="Car Image" 
+         style="height: 200px; object-fit: cover;">
+    
+    <!-- Fallback image if no image URL -->
+    <img th:if="${item.car.variant.imageUrl == null}" 
+         src="https://placehold.co/600x400/cccccc/white?text=No+Image" 
+         class="card-img-top" alt="No Image" 
+         style="height: 200px; object-fit: cover;">
+    
+    <div class="card-body">
+        <h5 class="card-title" th:text="${item.car.variant.modelName}">Model</h5>
+        <p class="card-text">
+            <strong>Brand:</strong> <span th:text="${item.car.variant.brand}">Brand</span><br>
+            <strong>Registration:</strong> <span th:text="${item.car.registrationNumber}">Reg</span><br>
+            <strong>Price:</strong> $<span th:text="${item.car.variant.pricePerDay}">0</span>/day<br>
+            <strong>Status:</strong> 
+            <span th:class="${item.bookable ? 'text-success' : 'text-danger'}" 
+                  th:text="${item.statusMessage}">Status</span>
+        </p>
+        
+        <form th:if="${item.bookable}" th:action="@{/bookings/create}" method="post">
+            <input type="hidden" name="carId" th:value="${item.car.id}">
+            <div class="mb-2">
+                <label>Start Date</label>
+                <input type="date" name="startDate" class="form-control" required 
+                       th:min="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}">
+            </div>
+            <div class="mb-2">
+                <label>End Date</label>
+                <input type="date" name="endDate" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Book Now</button>
+        </form>
+        
+        <div th:if="not ${item.bookable}" class="alert alert-secondary text-center mb-0">
+            Not available for booking
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+
+    <!-- Show message if no cars -->
+    <div th:if="${carsWithStatus == null or carsWithStatus.empty}" class="alert alert-info text-center">
+        No cars found in the system.
+    </div>
+
+    <script>
+        // Date validation
+        document.querySelectorAll('input[name="startDate"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const endInput = this.closest('form').querySelector('input[name="endDate"]');
+                if (this.value) {
+                    endInput.min = this.value;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

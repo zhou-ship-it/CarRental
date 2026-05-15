@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Payments</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+    <h2>Manage Payments</h2>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <table class="table">
+        <thead>
+            <tr><th>Car</th><th>Dates</th><th>Total</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="b : ${bookings}">
+                <td th:text="${b.car.registrationNumber}">Car</td>
+                <td th:text="${b.startDate}">Date</td>
+                <td th:text="${b.totalPrice}">Price</td>
+                <td th:text="${b.status}">Status</td>
+                <td>
+                    <form th:if="${b.status.toString() == 'APPROVED'}" th:action="@{/payments/pay/{id}(id=${b.id})}" method="post">
+                        <button type="submit" class="btn btn-success btn-sm">Pay Now</button>
+                    </form>
+                    <span th:if="${b.status.toString() == 'COMPLETED'}" class="badge bg-success">Paid</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <a href="/customer/dashboard" class="btn btn-secondary">Back</a>
+</body>
+</html>

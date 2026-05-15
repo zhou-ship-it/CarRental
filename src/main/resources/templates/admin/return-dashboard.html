@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Return Dashboard | Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-arrow-return-left me-2 text-primary"></i>Return Dashboard</h2>
+            <a href="/admin/dashboard" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Receipt Modal -->
+        <div class="modal fade" id="receiptModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title"><i class="bi bi-receipt me-2"></i>Return Receipt</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Booking ID:</strong> <span th:text="${receiptBookingId}"></span></p>
+                        <p><strong>Return Date:</strong> <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm')}"></span></p>
+                        <p><strong>Additional Charges:</strong> $<span th:text="${receiptCharges}"></span></p>
+                        <hr>
+                        <p class="text-muted">Thank you for returning the vehicle.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Category Menu - Car Variants -->
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-grid-3x3-gap-fill me-2"></i>Select Car Category</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-auto" th:each="variant : ${variants}">
+                        <a th:href="@{/admin/return-dashboard(variantId=${variant.id})}" 
+                           class="btn btn-outline-primary"
+                           th:classappend="${selectedVariantId == variant.id} ? 'btn-primary text-white' : 'btn-outline-primary'">
+                            <i class="bi bi-car-front me-1"></i>
+                            <span th:text="${variant.brand + ' ' + variant.modelName}">Car Model</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cars Table -->
+        <div th:if="${selectedVariantId != null}" class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-table me-2"></i>Vehicle Status</h5>
+            </div>
+            <div class="card-body p-0">
+                <div th:if="${carsWithBookings != null and not #lists.isEmpty(carsWithBookings)}">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Registration #</th>
+                                <th>Status</th>
+                                <th>Customer</th>
+                                <th>Rental Period</th>
+                                <th>Late Fee</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${carsWithBookings}">
+                                <td>
+                                    <strong th:text="${item.car.registrationNumber}">ABC-123</strong>
+                                    <br>
+                                    <small class="text-muted" th:text="${item.car.variant.modelName}">Model</small>
+                                </td>
+                                <td>
+                                    <span th:if="${item.rentalStatus == 'RENTED'}" 
+                                          class="badge bg-success p-2">
+                                        <i class="bi bi-car-front me-1"></i>RENTED
+                                    </span>
+                                    <span th:if="${item.rentalStatus == 'AVAILABLE'}" 
+                                          class="badge bg-secondary p-2">
+                                        <i class="bi bi-check-circle me-1"></i>AVAILABLE
+                                    </span>
+                                </td>
+                                <td th:if="${item.activeBooking != null}">
+                                    <i class="bi bi-person-circle me-1"></i>
+                                    <span th:text="${item.customerName}">John Doe</span>
+                                    <br>
+                                    <small class="text-muted" th:text="${item.customerEmail}">email@example.com</small>
+                                </td>
+                                <td th:if="${item.activeBooking == null}">—</td>
+                                <td th:if="${item.activeBooking != null}">
+                                    <small>
+                                        <i class="bi bi-calendar-range me-1"></i>
+                                        <span th:text="${item.rentalStartDate}">2024-01-01</span>
+                                        <i class="bi bi-arrow-right mx-1"></i>
+                                        <span th:text="${item.rentalEndDate}">2024-01-05</span>
+                                    </small>
+                                </td>
+                                <td th:if="${item.activeBooking == null}">—</td>
+                                <td>
+                                    <span th:if="${item.daysLate > 0}" class="text-danger">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        <span th:text="${item.daysLate}"></span> days late<br>
+                                        <strong>$<span th:text="${item.lateFee}">0</span></strong>
+                                    </span>
+                                    <span th:if="${item.daysLate == 0 and item.activeBooking != null}" class="text-success">
+                                        <i class="bi bi-check-circle"></i> On time
+                                    </span>
+                                    <span th:if="${item.activeBooking == null}">—</span>
+                                </td>
+                                <td>
+                                    <form th:if="${item.activeBooking != null}" 
+                                          th:action="@{/admin/return-dashboard/return/{id}(id=${item.car.id})}" 
+                                          method="post" 
+                                          onsubmit="return confirmReturn(this)">
+                                        <input type="hidden" name="bookingId" th:value="${item.activeBooking.id}">
+                                        <input type="hidden" name="actualReturnDate" th:value="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}">
+                                        <input type="hidden" name="remarks" value="Returned via dashboard">
+                                        <button type="submit" class="btn btn-sm btn-warning">
+                                            <i class="bi bi-arrow-return-left me-1"></i>Mark Returned
+                                        </button>
+                                    </form>
+                                    <span th:if="${item.activeBooking == null}" class="text-muted">
+                                        <i class="bi bi-check-circle-fill text-success me-1"></i>Ready
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${carsWithBookings == null or #lists.isEmpty(carsWithBookings)}" class="text-center py-5">
+                    <i class="bi bi-car-front display-1 text-muted"></i>
+                    <p class="text-muted mt-3">No cars found for this category.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="card mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Returns History</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Car</th>
+                            <th>Customer</th>
+                            <th>Late Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="returnRecord : ${recentReturns}" th:if="${recentReturns != null}">
+                            <td th:text="${returnRecord.actualReturnDate}">2024-01-01</td>
+                            <td th:text="${returnRecord.booking.car.registrationNumber}">ABC-123</td>
+                            <td th:text="${returnRecord.booking.customer.fullName}">John Doe</td>
+                            <td>$<span th:text="${returnRecord.additionalCharges}">0</span></td>
+                        </tr>
+                        <tr th:if="${recentReturns == null or #lists.isEmpty(recentReturns)}">
+                            <td colspan="4" class="text-center text-muted py-3">No returns recorded yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function confirmReturn(form) {
+            return confirm('Are you sure you want to mark this car as RETURNED?\n\n' +
+                          'This will:\n' +
+                          '- Change car status to AVAILABLE\n' +
+                          '- Calculate any late fees\n' +
+                          '- Generate a return receipt');
+        }
+        
+        // Show receipt modal if receipt data exists
+        document.addEventListener('DOMContentLoaded', function() {
+            const showReceipt = /*[[${showReceipt}]]*/ false;
+            if (showReceipt) {
+                const receiptModal = new bootstrap.Modal(document.getElementById('receiptModal'));
+                receiptModal.show();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Cars Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2>Individual Cars</h2>
+        <div>
+            <a href="/admin/cars/new" class="btn btn-primary">Add New Car</a>
+            <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div th:if="${cars.isEmpty()}" class="alert alert-info mt-4">
+        No cars found. Click "Add New Car" to create one.
+    </div>
+
+    <div th:unless="${cars.isEmpty()}" class="table-responsive mt-4">
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Registration Number</th>
+                    <th>Model</th>
+                    <th>Brand</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="car : ${cars}">
+                    <td th:text="${car.id}">1</td>
+                    <td th:text="${car.registrationNumber}">ABC-123</td>
+                    <td th:text="${car.variant.modelName}">Camry 2024</td>
+                    <td th:text="${car.variant.brand}">Toyota</td>
+                    <td>
+                        <span th:class="${car.status.name() == 'AVAILABLE' ? 'badge bg-success' : 
+                                         car.status.name() == 'RENTED' ? 'badge bg-danger' : 'badge bg-warning'}"
+                              th:text="${car.status}">AVAILABLE</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/cars/edit/{id}(id=${car.id})}" class="btn btn-sm btn-warning">Edit</a>
+                        <!-- Replace the existing delete button -->
+							<form th:action="@{/admin/variants/delete/{id}(id=${variant.id})}" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this variant?');">
+    							<button type="submit" class="btn btn-sm btn-danger">Delete</button>
+							</form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

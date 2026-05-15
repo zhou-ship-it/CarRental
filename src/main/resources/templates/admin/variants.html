@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Car Variants Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2>Car Variants</h2>
+        <div>
+            <a href="/admin/variants/new" class="btn btn-primary">Add New Variant</a>
+            <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div th:if="${variants.isEmpty()}" class="alert alert-info mt-4">
+        No car variants found. Click "Add New Variant" to create one.
+    </div>
+
+    <div class="row mt-4" th:unless="${variants.isEmpty()}">
+        <div class="col-md-4 mb-4" th:each="variant : ${variants}">
+            <div class="card h-100">
+                <img th:if="${variant.imageUrl}" 
+                     th:src="@{/uploads/cars/{file}(file=${variant.imageUrl})}" 
+                     class="card-img-top" alt="Car Image" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${variant.modelName}">Toyota Camry 2024</h5>
+                    <p class="card-text">
+                        <strong>Brand:</strong> <span th:text="${variant.brand}">Toyota</span><br>
+                        <strong>Price/Day:</strong> $<span th:text="${variant.pricePerDay}">100</span>
+                    </p>
+                    <p class="card-text" th:if="${variant.features}">
+                        <strong>Features:</strong> <span th:text="${#strings.abbreviate(variant.features, 50)}">AC, GPS</span>
+                    </p>
+                </div>
+                <div class="card-footer">
+    				<a th:href="@{/admin/cars/new?variantId={id}(id=${variant.id})}" class="btn btn-sm btn-primary">Add Car for this Model</a>
+    				<a th:href="@{/admin/variants/edit/{id}(id=${variant.id})}" class="btn btn-sm btn-warning">Edit</a>
+    				<form th:action="@{/admin/variants/delete/{id}(id=${variant.id})}" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this variant?');">
+        				<button type="submit" class="btn btn-sm btn-danger">Delete</button>
+    				</form>
+				</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
