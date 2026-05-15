@@ -32,3 +32,4 @@ build/
 ### VS Code ###
 .vscode/
 # Compiled files  *.class  # Package files  *.jar  *.war  *.ear  # IDE files  .idea/  *.iml  .project  .classpath  .settings/  # Logs  logs/  *.log  # OS files  .DS_Store  Thumbs.db  # Application properties (if contains secrets)  application-secrets.properties  # Uploaded files  uploads/  node_modules/ 
+# Compiled files  *.class  # Package files  *.jar  *.war  *.ear  # IDE files  .idea/  *.iml  .project  .classpath  .settings/  # Logs  logs/  *.log  # OS files  .DS_Store  Thumbs.db  # Application properties (if contains secrets)  application-secrets.properties  # Uploaded files  uploads/  node_modules/ 
